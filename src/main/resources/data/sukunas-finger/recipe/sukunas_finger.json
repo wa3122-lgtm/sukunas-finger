@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "BFB",
+    " G "
+  ],
+  "key": {
+    "B": "minecraft:blaze_powder",
+    "F": "minecraft:rotten_flesh",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "sukunas-finger:sukunas_finger",
+    "count": 1
+  }
+}
