@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "ttitaniumninja.sukunasfinger.mixin.client",
+  "compatibilityLevel": "JAVA_25",
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
