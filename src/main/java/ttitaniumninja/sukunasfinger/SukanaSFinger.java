@@ -10,6 +10,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,7 +19,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -112,7 +113,7 @@ public class SukanaSFinger implements ModInitializer {
         }
 
         @Override
-        public void onMobHurt(ServerLevel level, LivingEntity entity, int amplifier, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        public void onMobHurt(ServerLevel level, LivingEntity entity, int amplifier, DamageSource source, float amount) {
             // Matches vanilla Resistance: heals back 20% of incoming damage per level
             float reduced = Math.min(amount, amount * 0.20f * (amplifier + 1));
             if (reduced > 0 && entity.isAlive()) {
@@ -130,7 +131,7 @@ public class SukanaSFinger implements ModInitializer {
         public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
             ItemStack result = super.finishUsingItem(stack, level, entity);
 
-            if (!level.isClientSide() && entity instanceof Player player) {
+            if (!level.isClientSide() && entity instanceof ServerPlayer player) {
                 AttributeInstance maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
                 if (maxHealth != null) {
                     AttributeModifier existing = maxHealth.getModifier(FINGER_HEALTH_MODIFIER_ID);
@@ -159,12 +160,12 @@ public class SukanaSFinger implements ModInitializer {
                                 true
                         ));
 
-                        player.displayClientMessage(
+                        player.sendSystemMessage(
                                 Component.literal("§4Sukuna's Finger absorbed (" + newCount + "/20)"),
                                 true
                         );
                     } else {
-                        player.displayClientMessage(
+                        player.sendSystemMessage(
                                 Component.literal("§cYou have already absorbed all 20 fingers!"),
                                 true
                         );
