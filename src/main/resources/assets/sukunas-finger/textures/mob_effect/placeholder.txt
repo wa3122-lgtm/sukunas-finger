@@ -1,0 +1,1 @@
+sukunas-finger/src/main/resources/assets/sukunas-finger/textures/mob_effect/placeholder.txt
