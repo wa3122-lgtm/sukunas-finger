@@ -2,14 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " B ",
-    "BFB",
-    " G "
+    "BGB",
+    "FRF",
+    "CEC"
   ],
   "key": {
-    "B": "minecraft:blaze_powder",
+    "B": "minecraft:bone",
+    "G": "minecraft:ghast_tear",
     "F": "minecraft:rotten_flesh",
-    "G": "minecraft:gold_ingot"
+    "R": "minecraft:redstone",
+    "C": "minecraft:crying_obsidian",
+    "E": "minecraft:echo_shard"
   },
   "result": {
     "id": "sukunas-finger:sukunas_finger",
