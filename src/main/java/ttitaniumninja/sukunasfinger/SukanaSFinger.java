@@ -92,20 +92,36 @@ public class SukanaSFinger implements ModInitializer {
     // Custom MobEffect containing smooth-scaling Regeneration + Damage Resistance (1 to 20)
     public static class SukunasVesselEffect extends MobEffect {
         public SukunasVesselEffect() {
-            // BENEFICIAL category with crimson red particle color (0x8B0000)
             super(MobEffectCategory.BENEFICIAL, 0x8B0000);
         }
 
         @Override
         public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
-            // Regeneration effect: heals 1.0 HP (half a heart) on the tick interval
-            if (entity.getHealth()  0 && entity.isAlive()) {
+            if (entity.getMaxHealth() - entity.getHealth() >= 0.01f) {
+                entity.heal(1.0f);
+            }
+            return true;
+        }
+
+        @Override
+        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+            int fingerLevel = amplifier + 1;
+            int interval = Math.max(3, 63 - (fingerLevel * 3));
+            return duration % interval == 0;
+        }
+
+        @Override
+        public void onMobHurt(ServerLevel level, LivingEntity entity, int amplifier, DamageSource source, float amount) {
+            int fingerLevel = amplifier + 1;
+            float reduced = Math.min(amount, amount * 0.04f * fingerLevel);
+                     if (reduced >= 0.01f && entity.isAlive()) {
                 entity.heal(reduced);
             }
         }
     }
 
     public static class FingerItem extends Item {
+
         public FingerItem(Properties properties) {
             super(properties);
         }
