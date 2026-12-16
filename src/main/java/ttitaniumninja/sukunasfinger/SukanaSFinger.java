@@ -89,7 +89,7 @@ public class SukanaSFinger implements ModInitializer {
         LOGGER.info("Sukuna's Finger loaded!");
     }
 
-    // Custom MobEffect containing Regeneration + Damage Resistance
+    // Custom MobEffect containing smooth-scaling Regeneration + Damage Resistance (1 to 20)
     public static class SukunasVesselEffect extends MobEffect {
         public SukunasVesselEffect() {
             // BENEFICIAL category with crimson red particle color (0x8B0000)
@@ -99,24 +99,7 @@ public class SukanaSFinger implements ModInitializer {
         @Override
         public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
             // Regeneration effect: heals 1.0 HP (half a heart) on the tick interval
-            if (entity.getHealth() < entity.getMaxHealth()) {
-                entity.heal(1.0f);
-            }
-            return true;
-        }
-
-        @Override
-        public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-            // Matches vanilla Regeneration tick speed (50 ticks at Level 1, faster at higher levels)
-            int interval = 50 >> amplifier;
-            return interval > 0 ? duration % interval == 0 : true;
-        }
-
-        @Override
-        public void onMobHurt(ServerLevel level, LivingEntity entity, int amplifier, DamageSource source, float amount) {
-            // Matches vanilla Resistance: heals back 20% of incoming damage per level
-            float reduced = Math.min(amount, amount * 0.20f * (amplifier + 1));
-            if (reduced > 0 && entity.isAlive()) {
+            if (entity.getHealth()  0 && entity.isAlive()) {
                 entity.heal(reduced);
             }
         }
@@ -130,7 +113,6 @@ public class SukanaSFinger implements ModInitializer {
         @Override
         public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
             ItemStack result = super.finishUsingItem(stack, level, entity);
-
             if (!level.isClientSide() && entity instanceof ServerPlayer player) {
                 AttributeInstance maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
                 if (maxHealth != null) {
@@ -172,7 +154,6 @@ public class SukanaSFinger implements ModInitializer {
                     }
                 }
             }
-
             return result;
         }
     }
