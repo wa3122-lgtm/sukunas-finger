@@ -1,38 +1,31 @@
 {
 	"schemaVersion": 1,
-	"id": "sukanas-finger",
+	"id": "sukunas-finger",
 	"version": "${version}",
-	"name": "Sukana's Finger",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "Sukuna's Finger",
+	"description": "Adds Sukuna's Finger and the Talisman Box to Minecraft.",
 	"authors": [
-		"Me!"
+		"ttitaniumninja"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://fabricmc.net",
+		"sources": "https://github.com"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/sukanas-finger/icon.png",
+	"icon": "assets/sukunas-finger/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
 			"ttitaniumninja.sukunasfinger.SukanaSFinger"
-		],
-		"client": [
-			"ttitaniumninja.sukunasfinger.client.SukanaSFingerClient"
 		]
 	},
 	"mixins": [
-		"sukanas-finger.mixins.json",
-		{
-			"config": "sukanas-finger.client.mixins.json",
-			"environment": "client"
-		}
+		"sukanas-finger.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.15.0",
-		"minecraft": ">=1.20",
-		"java": ">=17",
+		"minecraft": ">=1.21.4",
+		"java": ">=21",
 		"fabric-api": "*"
 	}
 }
