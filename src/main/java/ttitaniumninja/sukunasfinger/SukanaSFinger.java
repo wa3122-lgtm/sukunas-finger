@@ -4,29 +4,28 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Consumables;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.component.CustomData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import ttitaniumninja.sukunasfinger.item.SukunasFingerItem;
+import ttitaniumninja.sukunasfinger.item.TalismanBoxItem;
 
 public class SukanaSFinger implements ModInitializer {
     public static final String MOD_ID = "sukunas-finger";
@@ -44,14 +43,12 @@ public class SukanaSFinger implements ModInitializer {
             BuiltInRegistries.MOB_EFFECT,
             Identifier.fromNamespaceAndPath(MOD_ID, "sukunas_vessel"),
             new SukunasVesselEffect()
-                    // +3 Attack Damage per level (matches vanilla Strength)
                     .addAttributeModifier(
                             Attributes.ATTACK_DAMAGE,
                             VESSEL_STRENGTH_ID,
                             3.0,
                             AttributeModifier.Operation.ADD_VALUE
                     )
-                    // +20% Movement Speed per level (matches vanilla Speed)
                     .addAttributeModifier(
                             Attributes.MOVEMENT_SPEED,
                             VESSEL_SPEED_ID,
@@ -60,6 +57,7 @@ public class SukanaSFinger implements ModInitializer {
                     )
     );
 
+    // 2. Register Sukuna's Finger
     public static final ResourceKey<Item> SUKUNAS_FINGER_KEY = ResourceKey.create(
             Registries.ITEM,
             Identifier.fromNamespaceAndPath(MOD_ID, "sukunas_finger")
@@ -68,7 +66,7 @@ public class SukanaSFinger implements ModInitializer {
     public static final Item SUKUNAS_FINGER = Registry.register(
             BuiltInRegistries.ITEM,
             SUKUNAS_FINGER_KEY,
-            new FingerItem(new Item.Properties()
+            new SukunasFingerItem(new Item.Properties()
                     .setId(SUKUNAS_FINGER_KEY)
                     .stacksTo(20)
                     .food(
@@ -82,10 +80,30 @@ public class SukanaSFinger implements ModInitializer {
             )
     );
 
+    // 3. Register Talisman Box (stacksTo(1) prevents duplicating fingers)
+    public static final ResourceKey<Item> TALISMAN_BOX_KEY = ResourceKey.create(
+            Registries.ITEM,
+            Identifier.fromNamespaceAndPath(MOD_ID, "talisman_box")
+    );
+
+    public static final Item TALISMAN_BOX = Registry.register(
+            BuiltInRegistries.ITEM,
+            TALISMAN_BOX_KEY,
+            new TalismanBoxItem(new Item.Properties()
+                    .setId(TALISMAN_BOX_KEY)
+                    .stacksTo(1)
+                    .component(DataComponents.CUSTOM_DATA, CustomData.of(new CompoundTag()))
+            )
+    );
+
     @Override
     public void onInitialize() {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS)
                 .register(entries -> entries.accept(SUKUNAS_FINGER));
+
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
+                .register(entries -> entries.accept(TALISMAN_BOX));
+
         LOGGER.info("Sukuna's Finger loaded!");
     }
 
@@ -114,63 +132,9 @@ public class SukanaSFinger implements ModInitializer {
         public void onMobHurt(ServerLevel level, LivingEntity entity, int amplifier, DamageSource source, float amount) {
             int fingerLevel = amplifier + 1;
             float reduced = Math.min(amount, amount * 0.04f * fingerLevel);
-                     if (reduced >= 0.01f && entity.isAlive()) {
+            if (reduced >= 0.01f && entity.isAlive()) {
                 entity.heal(reduced);
             }
-        }
-    }
-
-    public static class FingerItem extends Item {
-
-        public FingerItem(Properties properties) {
-            super(properties);
-        }
-
-        @Override
-        public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-            ItemStack result = super.finishUsingItem(stack, level, entity);
-            if (!level.isClientSide() && entity instanceof ServerPlayer player) {
-                AttributeInstance maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
-                if (maxHealth != null) {
-                    AttributeModifier existing = maxHealth.getModifier(FINGER_HEALTH_MODIFIER_ID);
-                    int eatenCount = existing != null ? (int) (existing.amount() / 2.0) : 0;
-
-                    if (eatenCount < 20) {
-                        int newCount = eatenCount + 1;
-                        int amplifier = newCount - 1; // 0 = Level 1, 19 = Level 20
-
-                        // Add +1 permanent heart (+2.0 HP) per finger
-                        maxHealth.removeModifier(FINGER_HEALTH_MODIFIER_ID);
-                        maxHealth.addPermanentModifier(new AttributeModifier(
-                                FINGER_HEALTH_MODIFIER_ID,
-                                newCount * 2.0,
-                                AttributeModifier.Operation.ADD_VALUE
-                        ));
-                        player.heal(2.0f);
-
-                        // Apply the SINGLE custom effect with its own icon and scaling level
-                        player.addEffect(new MobEffectInstance(
-                                SUKUNAS_VESSEL,
-                                MobEffectInstance.INFINITE_DURATION,
-                                amplifier,
-                                false,
-                                false,
-                                true
-                        ));
-
-                        player.sendSystemMessage(
-                                Component.literal("§4Sukuna's Finger absorbed (" + newCount + "/20)"),
-                                true
-                        );
-                    } else {
-                        player.sendSystemMessage(
-                                Component.literal("§cYou have already absorbed all 20 fingers!"),
-                                true
-                        );
-                    }
-                }
-            }
-            return result;
         }
     }
 }
