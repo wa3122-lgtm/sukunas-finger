@@ -6,7 +6,6 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.sound.SoundCategory;
@@ -18,6 +17,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
+import ttitaniumninja.sukunasfinger.SukanaSFinger;
 
 import java.util.List;
 
@@ -47,7 +47,6 @@ public class TalismanBoxItem extends Item {
                     player.getBoundingBox().expand(32.0),
                     mob -> mob.getTarget() == player
             );
-
             for (HostileEntity mob : nearbyMobs) {
                 mob.setTarget(null);
             }
@@ -62,8 +61,7 @@ public class TalismanBoxItem extends Item {
         if (isSealed(boxStack)) {
             if (!world.isClient) {
                 setSealed(boxStack, false);
-                // Replace Items.BONE with your Sukuna's Finger item once created!
-                ItemStack finger = new ItemStack(Items.BONE);
+                ItemStack finger = new ItemStack(SukanaSFinger.SUKUNAS_FINGER);
                 if (!user.getInventory().insertStack(finger)) {
                     user.dropItem(finger, false);
                 }
@@ -88,12 +86,12 @@ public class TalismanBoxItem extends Item {
         // Take finger out into an empty inventory slot
         if (isSealed(boxStack) && slotStack.isEmpty()) {
             setSealed(boxStack, false);
-            slot.setStack(new ItemStack(Items.BONE));
+            slot.setStack(new ItemStack(SukanaSFinger.SUKUNAS_FINGER));
             player.playSound(SoundEvents.ITEM_BUNDLE_REMOVE_ONE, 0.8f, 0.8f);
             return true;
         }
         // Put finger from inventory slot back into an unsealed box
-        else if (!isSealed(boxStack) && slotStack.isOf(Items.BONE)) {
+        else if (!isSealed(boxStack) && slotStack.isOf(SukanaSFinger.SUKUNAS_FINGER)) {
             setSealed(boxStack, true);
             slotStack.decrement(1);
             player.playSound(SoundEvents.ITEM_BUNDLE_INSERT, 0.8f, 0.8f);
