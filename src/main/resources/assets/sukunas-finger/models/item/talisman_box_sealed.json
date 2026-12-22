@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "sukunas-finger:item/talisman_box_sealed"
+  }
+}
