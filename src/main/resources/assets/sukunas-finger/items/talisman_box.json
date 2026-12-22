@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_data",
+    "predicate": "{Sealed:1b}",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "sukunas-finger:item/talisman_box_sealed"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "sukunas-finger:item/talisman_box"
+    }
+  }
+}
